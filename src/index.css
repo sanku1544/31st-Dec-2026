@@ -1,0 +1,568 @@
+/* =========================================================
+   Romantic Proposal Design System
+   ========================================================= */
+
+:root {
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-script: 'Dancing Script', cursive;
+
+  --rose-50: #fff5f8;
+  --rose-100: #ffe4ee;
+  --rose-200: #ffc6da;
+  --rose-300: #ff9bbd;
+  --rose-400: #ff6b9d;
+  --rose-500: #ec3b79;
+  --rose-600: #cc225f;
+  --plum-700: #4a2342;
+  --plum-500: #7a4b6f;
+  --plum-400: #9b6f91;
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow:
+    0 20px 50px rgba(214, 51, 132, 0.14),
+    0 6px 18px rgba(74, 35, 66, 0.06);
+  --glass-shadow-hover:
+    0 28px 64px rgba(214, 51, 132, 0.2),
+    0 10px 24px rgba(74, 35, 66, 0.08);
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-pill: 9999px;
+
+  /* Dynamic Mood Palette (default: warm blush rose) */
+  --mood-bg-1: #ffe3ec;
+  --mood-bg-2: #fff1f5;
+  --mood-bg-3: #f4e6ff;
+  --mood-orb-1: rgba(255, 130, 175, 0.42);
+  --mood-orb-2: rgba(206, 157, 255, 0.35);
+  --mood-orb-3: rgba(255, 204, 165, 0.35);
+  --mood-accent: #ec3b79;
+}
+
+/* Mood Reactive Themes */
+[data-mood='yes'] {
+  --mood-bg-1: #ffd4e3;
+  --mood-bg-2: #fff0d9;
+  --mood-bg-3: #ffe0f0;
+  --mood-orb-1: rgba(255, 94, 142, 0.48);
+  --mood-orb-2: rgba(255, 198, 105, 0.42);
+  --mood-orb-3: rgba(255, 140, 190, 0.44);
+  --mood-accent: #e11d64;
+}
+
+[data-mood='no'] {
+  --mood-bg-1: #e5e8ff;
+  --mood-bg-2: #f4eaff;
+  --mood-bg-3: #e8f1fb;
+  --mood-orb-1: rgba(162, 155, 254, 0.38);
+  --mood-orb-2: rgba(142, 185, 240, 0.34);
+  --mood-orb-3: rgba(212, 177, 232, 0.36);
+  --mood-accent: #6c5ce7;
+}
+
+[data-mood='friends'] {
+  --mood-bg-1: #fff0dc;
+  --mood-bg-2: #e6f9f2;
+  --mood-bg-3: #fce8f0;
+  --mood-orb-1: rgba(255, 190, 130, 0.38);
+  --mood-orb-2: rgba(120, 224, 190, 0.32);
+  --mood-orb-3: rgba(255, 170, 200, 0.32);
+  --mood-accent: #e17055;
+}
+
+[data-mood='more'] {
+  --mood-bg-1: #ffd6ee;
+  --mood-bg-2: #ffe5ec;
+  --mood-bg-3: #edd6ff;
+  --mood-orb-1: rgba(244, 63, 145, 0.44);
+  --mood-orb-2: rgba(182, 102, 245, 0.38);
+  --mood-orb-3: rgba(255, 153, 178, 0.42);
+  --mood-accent: #d61f77;
+}
+
+[data-mood='opinion'] {
+  --mood-bg-1: #efe2ff;
+  --mood-bg-2: #fff2f6;
+  --mood-bg-3: #e2ecff;
+  --mood-orb-1: rgba(167, 139, 250, 0.4);
+  --mood-orb-2: rgba(251, 146, 180, 0.35);
+  --mood-orb-3: rgba(125, 211, 252, 0.32);
+  --mood-accent: #7c3aed;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--plum-700);
+  background: linear-gradient(
+    135deg,
+    var(--mood-bg-1) 0%,
+    var(--mood-bg-2) 48%,
+    var(--mood-bg-3) 100%
+  );
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  line-height: 1.55;
+  transition: background 0.9s ease;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  position: relative;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(236, 59, 121, 0.4);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   Ambient Background & Floating Emojis
+   ========================================================= */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--mood-bg-1) 0%,
+    var(--mood-bg-2) 48%,
+    var(--mood-bg-3) 100%
+  );
+  transition: background 0.9s ease;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+  transition: background 0.9s ease;
+}
+
+.orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -110px;
+  left: -90px;
+  background: var(--mood-orb-1);
+  animation: driftOrbA 18s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 460px;
+  height: 460px;
+  bottom: -140px;
+  right: -110px;
+  background: var(--mood-orb-2);
+  animation: driftOrbB 22s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 300px;
+  height: 300px;
+  top: 42%;
+  left: 55%;
+  background: var(--mood-orb-3);
+  animation: driftOrbC 16s ease-in-out infinite alternate;
+}
+
+@keyframes driftOrbA {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(65px, 50px, 0) scale(1.12);
+  }
+}
+
+@keyframes driftOrbB {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-70px, -45px, 0) scale(1.08);
+  }
+}
+
+@keyframes driftOrbC {
+  from {
+    transform: translate3d(-50%, -50%, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(-40%, -62%, 0) scale(1.12);
+  }
+}
+
+.ambient-floater {
+  position: absolute;
+  bottom: -60px;
+  user-select: none;
+  will-change: transform, opacity;
+  animation-name: floatGentle;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes floatGentle {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(22px, -55vh, 0) rotate(14deg) scale(1.05);
+  }
+  88% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-18px, -115vh, 0) rotate(-14deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* Soft twinkle sparkles */
+.ambient-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 22px rgba(255, 130, 175, 0.6);
+  animation: twinkle ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.3);
+  }
+}
+
+/* =========================================================
+   Glass Surfaces & Shared Buttons
+   ========================================================= */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: var(--radius-xl);
+  border: 1.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.glass-card-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: var(--radius-xl);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 28px 70px rgba(74, 35, 66, 0.18), 0 8px 20px rgba(236, 59, 121, 0.12);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 12px 24px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    opacity 0.2s ease,
+    background 0.25s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-yes {
+  background: linear-gradient(135deg, #ff4f8b 0%, #ff7aa8 55%, #ff9eb5 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(255, 79, 139, 0.35);
+}
+
+.btn-yes:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(255, 79, 139, 0.45);
+}
+
+.btn-yes:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-no {
+  background: linear-gradient(135deg, #8b7ce8 0%, #b392ec 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(139, 124, 232, 0.3);
+}
+
+.btn-no:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 28px rgba(139, 124, 232, 0.4);
+}
+
+.btn-no:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-friends {
+  background: linear-gradient(135deg, #ff9966 0%, #ff7e79 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(255, 134, 110, 0.32);
+}
+
+.btn-friends:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 28px rgba(255, 134, 110, 0.42);
+}
+
+.btn-more {
+  background: linear-gradient(135deg, #e83d84 0%, #a855f7 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(214, 51, 132, 0.34);
+}
+
+.btn-more:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(214, 51, 132, 0.44);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(168, 85, 247, 0.32);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(236, 72, 153, 0.4);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--plum-700);
+  border: 1.5px solid rgba(255, 155, 189, 0.45);
+  box-shadow: 0 4px 12px rgba(74, 35, 66, 0.05);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(236, 59, 121, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-danger-ghost {
+  background: rgba(255, 240, 242, 0.85);
+  color: #cf2a4a;
+  border: 1.5px solid rgba(229, 62, 62, 0.25);
+  padding: 7px 14px;
+  font-size: 0.85rem;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: #ffe0e5;
+  border-color: rgba(229, 62, 62, 0.5);
+}
+
+.btn-danger-solid {
+  background: linear-gradient(135deg, #ef4444, #d92662);
+  color: #fff;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  box-shadow: 0 6px 16px rgba(229, 62, 62, 0.3);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.88rem;
+}
+
+.btn-lg {
+  padding: 15px 30px;
+  font-size: 1.05rem;
+}
+
+/* Shimmer highlight on hero CTA */
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+  0%,
+  65% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* =========================================================
+   Form Elements
+   ========================================================= */
+.romantic-input,
+.romantic-textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(255, 175, 204, 0.55);
+  border-radius: var(--radius-md);
+  color: var(--plum-700);
+  font-size: 1rem;
+  padding: 13px 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  outline: none;
+}
+
+.romantic-input::placeholder,
+.romantic-textarea::placeholder {
+  color: #b48ea9;
+}
+
+.romantic-input:focus,
+.romantic-textarea:focus {
+  background: #fff;
+  border-color: var(--rose-400);
+  box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.16);
+}
+
+.romantic-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.romantic-textarea.has-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+
+/* Gentle pulse animations */
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.16);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.12);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+.anim-heartbeat {
+  display: inline-block;
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+
+@keyframes floatBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+.anim-bob {
+  display: inline-block;
+  animation: floatBob 3s ease-in-out infinite;
+}
+
+@keyframes spinSmooth {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-spin {
+  display: inline-block;
+  animation: spinSmooth 0.9s linear infinite;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb,
+  .ambient-floater,
+  .ambient-sparkle,
+  .btn-shimmer::after,
+  .anim-heartbeat,
+  .anim-bob {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
