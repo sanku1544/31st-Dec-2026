@@ -57,13 +57,13 @@ const putAnswers = async (updatedAnswers) => {
     : updatedAnswers;
 };
 
-// 1. Always fetch the latest answers from the cloud (bypassing cache)
+// 1. Always fetch the latest answers from the cloud (cache-busted via query param
+// so browsers don't send extra Cache-Control/Pragma CORS headers)
 export const getAnswers = async () => {
   ensureConfig();
-  const response = await fetch(`${BASE_URL}/latest`, {
+  const response = await fetch(`${BASE_URL}/latest?t=${Date.now()}`, {
     method: 'GET',
-    headers: { 'X-Master-Key': API_KEY },
-    cache: 'no-store'
+    headers: { 'X-Master-Key': API_KEY }
   });
 
   if (!response.ok) {
