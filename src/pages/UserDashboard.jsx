@@ -228,8 +228,12 @@ export default function UserDashboard({ onLogout }) {
         more: "Saved! You definitely made me smile 😏💕",
       };
       showToast(config.emoji, toastCopy[config.mood] || "Saved with love! 💖");
-    } catch {
-      showToast("⚠️", "Failed to send your reply. Please try again.", true);
+    } catch (err) {
+      showToast(
+        "⚠️",
+        err?.message || "Failed to send your reply. Please try again.",
+        true,
+      );
     } finally {
       setSavingDirectId(null);
     }
@@ -330,11 +334,12 @@ export default function UserDashboard({ onLogout }) {
         opinion: "Your heart-to-heart note is saved 💌✨",
       };
       showToast(finalEmoji, toastCopy[currentQ.mood] || "Saved with love! 💖");
-    } catch {
-      setFormError(
-        "Could not send right now. Please check your connection and try again.",
-      );
-      showToast("⚠️", "Failed to send your reply. Please try again.", true);
+    } catch (err) {
+      const reason =
+        err?.message ||
+        "Could not send right now. Please check your connection and try again.";
+      setFormError(reason);
+      showToast("⚠️", reason, true);
     } finally {
       setIsSubmitting(false);
     }

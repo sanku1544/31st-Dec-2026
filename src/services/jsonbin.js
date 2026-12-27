@@ -1,11 +1,17 @@
-const API_KEY = (import.meta.env.VITE_JSONBIN_API_KEY || '').trim();
-const BIN_ID = (import.meta.env.VITE_JSONBIN_BIN_ID || '').trim();
+const cleanEnv = (value) =>
+  String(value || '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .trim();
+
+const API_KEY = cleanEnv(import.meta.env.VITE_JSONBIN_API_KEY);
+const BIN_ID = cleanEnv(import.meta.env.VITE_JSONBIN_BIN_ID);
 const BASE_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
 const ensureConfig = () => {
   if (!API_KEY || !BIN_ID) {
     throw new Error(
-      'Missing JSONBin environment variables (VITE_JSONBIN_API_KEY / VITE_JSONBIN_BIN_ID). Add them in your hosting dashboard and redeploy.'
+      'Missing JSONBin environment variables (VITE_JSONBIN_API_KEY / VITE_JSONBIN_BIN_ID). Add them in Render → Environment Variables (no spaces) and trigger a Manual Deploy.'
     );
   }
 };
@@ -14,6 +20,17 @@ const getHeaders = () => ({
   'Content-Type': 'application/json',
   'X-Master-Key': API_KEY
 });
+
+const readApiError = async (response, fallback) => {
+  try {
+    const body = await response.json();
+    const detail = body?.message || body?.error;
+    if (detail) return `${fallback} (${response.status}: ${detail})`;
+  } catch {
+    // Ignore non-JSON error body
+  }
+  return `${fallback} (${response.status})`;
+};
 
 // Serialize writes in the same tab so rapid saves/deletes never overwrite each other
 let writeQueue = Promise.resolve();
@@ -31,7 +48,7 @@ const putAnswers = async (updatedAnswers) => {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to update answers (${response.status})`);
+    throw new Error(await readApiError(response, 'Failed to save answer'));
   }
 
   const data = await response.json();
@@ -50,7 +67,7 @@ export const getAnswers = async () => {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch answers (${response.status})`);
+    throw new Error(await readApiError(response, 'Failed to fetch answers'));
   }
 
   const data = await response.json();
